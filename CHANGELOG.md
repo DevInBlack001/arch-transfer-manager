@@ -7,6 +7,7 @@ All notable changes to this project are documented here. Format follows
 
 ### Fixed
 
+- rsync copy and move jobs now report bytes done, percentage, speed and ETA with rsync 3.5.1. Its progress lines carry a `B` suffix on byte counts and rates (`20,000,000B 100% 623,976,000B/s 0:00:00 ...`), which the parser previously rejected. The total is derived from bytes done and the percentage.
 - Copies to gvfs mounts (MTP phones under `/run/user/<uid>/gvfs/`) no longer fail with `mkstemp ... Operation not supported`. For these destinations rsync now runs with `-r --inplace --no-perms --no-owner --no-group --no-times --chmod=F600,D700` and without `--partial-dir` (gvfs rejects chmod, so rsync is told to expect the modes gvfs reports). An interrupted copy to such a target restarts from the beginning. Other destinations are unchanged.
 
 ## [1.2.0] - 2026-11-15

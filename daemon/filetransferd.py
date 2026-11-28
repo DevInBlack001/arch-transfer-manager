@@ -40,13 +40,18 @@ MAX_CONCURRENT = max(1, min(4, int(os.environ.get("FILETRANSFERD_MAX_CONCURRENT"
 MAX_HISTORY = 200
 GRACE_KILL_SEC = 5.0
 
-PROGRESS_RE = re.compile(r"^\s*([\d,]+)\s+(\d+)%\s+([\d.]+)(\w+)/s\s+(\d+:\d+:\d+|\d+:\d+)")
+# Real rsync 3.5.1 output (--info=progress2): "  21,463,040B  42% 20,527,080B/s    0:00:01"
+# and "  50,000,000B 100% 1,040,984,000B/s 0:00:00 (xfr#1, to-chk=0/1)". Byte
+# counts and rates are comma grouped with a "B" suffix; older rsync omits the
+# "B" on counts and uses K/M/G/T units on rates. Trailing text is ignored.
+PROGRESS_RE = re.compile(
+    r"^\s*([\d,]+(?:\.\d+)?[KMGT]?)B?\s+(\d+)%\s+([\d,]+(?:\.\d+)?)([KkMmGgTt]?B?)/s\s+(\d+:\d+:\d+|\d+:\d+)")
 SUMMARY_PREFIXES = ("sent ", "total size is", "speedup is", "building file list")
 
 
 def _parse_size_rate(value, unit):
     try:
-        num = float(value)
+        num = float(value.replace(",", ""))
     except ValueError:
         return 0.0
     mult = {"b": 1.0, "k": 1024.0, "m": 1024.0 ** 2, "g": 1024.0 ** 3, "t": 1024.0 ** 4}.get(unit[:1].lower(), 1.0)
@@ -765,9 +770,12 @@ class TransferDaemon:
         match = PROGRESS_RE.match(line)
         if match:
             bytes_str, percent_str, rate_val, rate_unit, eta_str = match.groups()
-            job.bytes_done = int(bytes_str.replace(",", ""))
+            job.bytes_done = int(_parse_size_rate(bytes_str[:-1] if bytes_str[-1:] in "KMGT" else bytes_str,
+                                                  bytes_str[-1:] if bytes_str[-1:] in "KMGT" else "B"))
             percent = int(percent_str)
-            job.bytes_total = int(job.bytes_done / (percent / 100.0)) if percent > 0 else -1
+            # rsync reports no total in progress2 lines, so derive it:
+            # bytesTotal = bytesDone * 100 / pct. Stays -1 while pct is 0.
+            job.bytes_total = int(job.bytes_done * 100 / percent) if percent > 0 else -1
             job.speed_bps = _parse_size_rate(rate_val, rate_unit)
             job.eta_sec = _parse_eta(eta_str)
             return

@@ -25,8 +25,6 @@ test file can also be run directly (see its docstring).
 - The scheduler, pause, resume, cancel, reorder and persistence paths of
   `TransferDaemon`.
 - Running a real `rsync`, `tar`, `zip` or `unzip` job end to end.
-- `_apply_progress` and `PROGRESS_RE` against real rsync output (see
-  [Known Gaps](known-gaps.md)).
 - The socket server and `ftctl`.
 - The QML panel and `Model.js`.
 
