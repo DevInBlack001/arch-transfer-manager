@@ -1,2 +1,6 @@
 __pycache__/
 *.pyc
+
+# Local brainstorming and design scratch (superpowers workflow)
+docs/superpowers/
+.superpowers/
