@@ -62,6 +62,31 @@ def is_remote_spec(path):
     return bool(_REMOTE_SPEC_RE.match(path))
 
 
+def _is_gvfs_path(path):
+    if "mtp:host=" in path:
+        return True
+    parts = [p for p in path.split("/") if p]
+    # /run/user/<uid>/gvfs/...
+    return len(parts) >= 4 and parts[0] == "run" and parts[1] == "user" and parts[3] == "gvfs"
+
+
+def is_gvfs_dest(path):
+    """True if `path` is a local gvfs FUSE destination (e.g. an MTP phone).
+
+    gvfs mounts cannot do mkstemp/rename-in-place or set perms/times/owner,
+    so rsync needs different flags there. Checks the path as given and its
+    realpath; remote specs are never gvfs targets.
+    """
+    if not path or is_remote_spec(path):
+        return False
+    if _is_gvfs_path(path):
+        return True
+    try:
+        return _is_gvfs_path(os.path.realpath(path))
+    except (OSError, ValueError):
+        return False
+
+
 def peer_uid(sock):
     """UID of the process on the other end of a connected Unix socket, or None."""
     try:

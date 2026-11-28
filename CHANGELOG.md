@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Fixed
+
+- Copies to gvfs mounts (MTP phones under `/run/user/<uid>/gvfs/`) no longer fail with `mkstemp ... Operation not supported`. For these destinations rsync now runs with `-r --inplace --no-perms --no-owner --no-group --no-times --chmod=F600,D700` and without `--partial-dir` (gvfs rejects chmod, so rsync is told to expect the modes gvfs reports). An interrupted copy to such a target restarts from the beginning. Other destinations are unchanged.
+
 ## [1.2.0] - 2026-11-15
 
 ### Added

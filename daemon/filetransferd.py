@@ -540,10 +540,22 @@ class TransferDaemon:
             return
         await self._finish_job(job_id, job, returncode, stderr_tail)
 
-    async def _run_rsync(self, job_id, job):
-        args = ["rsync", "-a", "--info=progress2,name1", "--no-inc-recursive",
-                "--partial", "--partial-dir=.rsync-partial"]
-        is_remote_job = common.is_remote_spec(job.dest) or any(common.is_remote_spec(s) for s in job.sources)
+    @staticmethod
+    def build_rsync_args(sources, dest, mode):
+        """Pure construction of the rsync argv for a copy/move job."""
+        is_remote_job = common.is_remote_spec(dest) or any(common.is_remote_spec(s) for s in sources)
+        if common.is_gvfs_dest(dest):
+            # gvfs (MTP) cannot mkstemp/rename or set perms/times/owner, so
+            # write in place and skip metadata; no --partial-dir either.
+            # gvfs reports files 0600 and dirs 0700 and rejects chmod, so
+            # --chmod pins rsync's wanted mode to that and avoids a bogus
+            # "failed to set permissions" (exit 23) on every new file.
+            args = ["rsync", "-r", "--inplace", "--no-perms", "--no-owner",
+                    "--no-group", "--no-times", "--chmod=F600,D700",
+                    "--info=progress2,name1", "--no-inc-recursive"]
+        else:
+            args = ["rsync", "-a", "--info=progress2,name1", "--no-inc-recursive",
+                    "--partial", "--partial-dir=.rsync-partial"]
         if is_remote_job:
             # No BatchMode=yes: this subprocess has no controlling terminal
             # (start_new_session=True, no PTY), so OpenSSH already routes
@@ -553,11 +565,15 @@ class TransferDaemon:
             # Auth and host trust stay entirely the system's own SSH's
             # responsibility; this daemon never touches keys or passwords.
             args.extend(["-e", "ssh -o ConnectTimeout=10"])
-        if job.mode == "move":
+        if mode == "move":
             args.append("--remove-source-files")
         args.append("--")
-        args.extend(job.sources)
-        args.append(job.dest.rstrip("/") + "/")
+        args.extend(sources)
+        args.append(dest.rstrip("/") + "/")
+        return args
+
+    async def _run_rsync(self, job_id, job):
+        args = self.build_rsync_args(job.sources, job.dest, job.mode)
 
         try:
             proc = await asyncio.create_subprocess_exec(
