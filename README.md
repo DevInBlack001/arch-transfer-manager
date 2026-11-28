@@ -256,6 +256,10 @@ job's status instead of hanging.
 Once steps 1-3 (or 1 and 4) are done for a host, `ftctl enqueue` jobs
 against it need no further setup, exactly like any local transfer.
 
+## Documentation
+
+See [docs/README.md](docs/README.md) for architecture, security, testing and known gaps.
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
