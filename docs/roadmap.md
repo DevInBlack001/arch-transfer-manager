@@ -4,18 +4,16 @@ The repository contains no TODO markers, planned-feature lists or roadmap
 section in the README or CHANGELOG. This page therefore lists only what the
 existing files support.
 
-## Pending release
+## Released
 
-- The gvfs (MTP) rsync branch is recorded under `[Unreleased]` in
-  [CHANGELOG](../CHANGELOG.md). The released version in `version.json` and
-  `manifest.json` is 1.2.0.
+- 1.2.1 carries the gvfs (MTP) rsync branch and the rsync 3.5.1 progress
+  parser fix. See [CHANGELOG](../CHANGELOG.md).
 
 ## Open items
 
 Gaps documented in [Known Gaps](known-gaps.md) are the only recorded
-candidates for future work: the rsync progress parser that does not match
-rsync 3.5.1 output, and the restart-from-zero behaviour for gvfs and archive
-jobs.
+candidates for future work, such as the restart-from-zero behaviour for gvfs
+and archive jobs.
 
 ## Explicit non-goals in the repo
 
