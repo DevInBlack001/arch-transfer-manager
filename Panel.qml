@@ -19,7 +19,8 @@ Panel {
 
   readonly property var runningJob: Model.firstByState(transfer.jobs, "running")
   readonly property int overallPercent: root.runningJob ? Model.percentFor(root.runningJob) : -1
-  readonly property bool showPercent: overallPercent >= 0 && !hasError
+  // An error turns the icon urgent but never hides the progress of what is running (the percentage stays visible).
+  readonly property bool showPercent: overallPercent >= 0
   readonly property bool hasActivity: transfer.activeCount > 0
   readonly property bool hasError: Model.hasError(transfer.jobs)
 

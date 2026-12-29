@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Changed
+
+- The percentage stays visible in the bar while another job has failed (the icon still turns urgent).
+
 ## [1.2.2] - 2026-12-29
 
 ### Changed
