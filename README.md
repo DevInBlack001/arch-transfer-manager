@@ -40,7 +40,7 @@ The icon is always shown, whether or not anything is transferring, and its
 color follows your active Omarchy theme rather than a fixed color:
 
 - **Idle** (default): the theme's muted color.
-- **In progress**: the theme's accent color, with a live percentage badge.
+- **In progress**: the theme's accent color, with the live percentage shown next to the icon.
 - **Failed**: the theme's urgent/error color, taking priority over "in
   progress" even if something else is currently running, since a failure
   is what needs your attention.

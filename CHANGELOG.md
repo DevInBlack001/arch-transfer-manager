@@ -3,6 +3,16 @@
 All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.2.2] - 2026-12-29
+
+### Changed
+
+- The bar widget shows the transfer percentage next to the icon, as the bar's own label (the same way the battery percentage appears), instead of inside the icon. The icon and the number are drawn at normal bar size.
+
+### Fixed
+
+- The icon and percentage were scaled down together to a tiny size while a transfer was running, because the text was part of the icon drawing and the bar shrinks the whole drawing to one icon-sized box.
+
 ## [1.2.1] - 2026-11-29
 
 ### Fixed

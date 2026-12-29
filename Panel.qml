@@ -46,14 +46,6 @@ Panel {
   implicitWidth: button.implicitWidth
   implicitHeight: button.implicitHeight
 
-  TextMetrics {
-    id: percentMetrics
-    text: "100%"
-    font.family: root.fontFamily
-    font.pixelSize: Style.font.caption
-    font.bold: true
-  }
-
   BarIconButton {
     id: button
     anchors.fill: parent
@@ -61,34 +53,11 @@ Panel {
     tooltipText: root.hasError
       ? "A transfer failed"
       : (root.hasActivity ? (transfer.activeCount + " active transfer" + (transfer.activeCount === 1 ? "" : "s")) : "No ongoing transfer")
-    // The stock icon slot is a fixed square sized for a lone glyph, so widen
-    // it while a percentage is shown or the text would spill onto neighbours.
-    slotSize: root.showPercent ? Math.max(Style.bar.iconSlot, Style.space(12) + Style.space(2) + percentMetrics.width + Style.space(8)) : Style.bar.iconSlot
+    // The percentage sits next to the icon as the bar's own label, the way the
+    // number does on other widgets, so the icon keeps its full size.
+    labelText: root.showPercent ? root.overallPercent + "%" : ""
     iconComponent: Component {
-      Item {
-        Row {
-          id: content
-          anchors.centerIn: parent
-          spacing: Style.space(2)
-
-          TransferIcon {
-            anchors.verticalCenter: parent.verticalCenter
-            iconSize: Style.space(12)
-            color: root.stateColor
-          }
-
-          Text {
-            visible: root.showPercent
-            anchors.verticalCenter: parent.verticalCenter
-            textFormat: Text.PlainText
-            text: root.overallPercent + "%"
-            color: root.stateColor
-            font.family: root.fontFamily
-            font.pixelSize: Style.font.caption
-            font.bold: true
-          }
-        }
-      }
+      TransferIcon { color: root.stateColor }
     }
     onPressed: function(buttonCode) {
       if (buttonCode === Qt.RightButton) transfer.refresh()
